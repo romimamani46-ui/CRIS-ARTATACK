@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CRIS ARTATACK - Tienda de arte familiar: cuadros pintados a mano, pinturas abstractas, óleo, lápiz, acuarela, retratos familiares y lugares.">
+    <title>CRIS ARTATACK | Arte que cuenta tu historia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&amp;family=Inter:wght@400;500&amp;display=swap');
+        
+        :root {
+            --gold: #d4af77;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+        }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, #0f172a 0%, #1e2937 100%);
+        }
+        
+        .product-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 25px 25px 0 -10px rgb(212 175 119);
+        }
+        
+        .modal {
+            animation: modalPop 0.3s ease-out;
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .category-btn {
+            position: relative;
+        }
+        
+        .category-btn::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: -2px;
+            left: 50%;
+            background-color: #d4af77;
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn.active::after {
+            width: 100%;
+            left: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans">
+    <!-- NAVBAR -->
+    <nav class="navbar sticky top-0 z-50 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-gradient-to-br from-amber-400 to-yellow-600 rounded-2xl flex items-center justify-center text-xl shadow-inner">
+                        🎨
+                    </div>
+                    <h1 class="text-3xl font-bold tracking-[3px] text-white" style="font-family: 'Playfair Display', serif;">
+                        CRIS ARTATACK
+                    </h1>
+                    <span class="text-xs font-medium text-amber-400 tracking-widest mt-1">ARTE FAMILIAR</span>
+                </div>
+
+                <!-- Menú de categorías -->
+                <div class="hidden md:flex items-center gap-8 text-sm font-medium">
+                    <a onclick="filtrarPorCategoria('abstractas')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        PINTURAS ABSTRACTAS
+                    </a>
+                    <a onclick="filtrarPorCategoria('oleo')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        PINTURAS ÓLEO
+                    </a>
+                    <a onclick="filtrarPorCategoria('lapiz')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        DIBUJO A LÁPIZ
+                    </a>
+                    <a onclick="filtrarPorCategoria('acuarela')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        ACUARELA
+                    </a>
+                    <a onclick="filtrarPorCategoria('familiares')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        FAMILIARES
+                    </a>
+                    <a onclick="filtrarPorCategoria('lugares')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        LUGARES
+                    </a>
+                    <a onclick="filtrarPorCategoria('mas')" class="category-btn hover:text-amber-400 cursor-pointer flex items-center gap-1">
+                        Y MÁS
+                    </a>
+                </div>
+
+                <!-- Acciones derecha -->
+                <div class="flex items-center gap-6">
+                    <!-- Buscador -->
+                    <div onclick="mostrarBusqueda()" class="cursor-pointer flex items-center justify-center w-9 h-9 rounded-2xl hover:bg-slate-800">
+                        🔎
+                    </div>
+                    
+                    <!-- Carrito -->
+                    <div onclick="mostrarCarrito()" class="relative cursor-pointer flex items-center justify-center w-9 h-9 rounded-2xl hover:bg-slate-800">
+                        🛒
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-amber-400 text-slate-950 text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                    </div>
+                    
+                    <!-- Menú móvil -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-2xl">
+                        ☰
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menú móvil -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 px-6 py-4">
+            <div class="flex flex-col gap-4 text-sm font-medium">
+                <a onclick="filtrarPorCategoria('abstractas');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">PINTURAS ABSTRACTAS</a>
+                <a onclick="filtrarPorCategoria('oleo');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">PINTURAS ÓLEO</a>
+                <a onclick="filtrarPorCategoria('lapiz');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">DIBUJO A LÁPIZ</a>
+                <a onclick="filtrarPorCategoria('acuarela');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">ACUARELA</a>
+                <a onclick="filtrarPorCategoria('familiares');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">FAMILIARES</a>
+                <a onclick="filtrarPorCategoria('lugares');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">LUGARES</a>
+                <a onclick="filtrarPorCategoria('mas');toggleMobileMenu()" class="py-2 px-4 hover:bg-slate-800 rounded-2xl">Y MÁS</a>
+                <div class="h-px bg-slate-700 my-2"></div>
+                <a href="#tienda" onclick="toggleMobileMenu()" class="py-3 px-4 bg-amber-400 text-slate-950 font-semibold rounded-3xl text-center">VER TODA LA TIENDA</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero-bg text-white">
+        <div class="max-w-7xl mx-auto px-6 pt-16 pb-20 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-amber-400 text-sm font-medium px-6 py-2 rounded-3xl border border-white/20">
+                    ✨ Hecho a mano • Entrega en 10-15 días
+                </div>
+                
+                <h1 class="text-6xl md:text-7xl font-bold leading-none tracking-[-2px]" style="font-family: 'Playfair Display', serif;">
+                    CUADROS QUE<br>CUENTAN TU HISTORIA
+                </h1>
+                
+                <p class="text-2xl text-slate-300 max-w-lg">
+                    Pinturas familiares, retratos, abstractos, óleo, lápiz, acuarela y mucho más. 
+                    <span class="text-amber-400">Arte con alma.</span>
+                </p>
+                
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="document.getElementById('tienda').scrollIntoView({ behavior: 'smooth' })" 
+                            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-10 py-5 rounded-3xl text-lg flex items-center gap-3">
+                        EXPLORAR TIENDA
+                        <span class="text-2xl">→</span>
+                    </button>
+                    
+                    <button onclick="personalizarCuadro()" 
+                            class="border-2 border-white/70 hover:border-amber-400 text-white font-medium px-8 py-5 rounded-3xl text-lg flex items-center gap-3">
+                        PERSONALIZAR TU CUADRO FAMILIAR
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-8 text-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="text-3xl">⭐</div>
+                        <div>
+                            <div class="font-semibold">4.98/5</div>
+                            <div class="text-slate-400">Más de 340 familias felices</div>
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-white/30"></div>
+                    <div class="flex -space-x-4">
+                        <div class="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-400 rounded-2xl flex items-center justify-center text-xs ring-2 ring-slate-900">👨‍👩‍👧</div>
+                        <div class="w-8 h-8 bg-gradient-to-br from-cyan-400 to-emerald-400 rounded-2xl flex items-center justify-center text-xs ring-2 ring-slate-900">🏡</div>
+                        <div class="w-8 h-8 bg-gradient-to-br from-amber-400 to-red-400 rounded-2xl flex items-center justify-center text-xs ring-2 ring-slate-900">🌊</div>
+                    </div>
+                    <p class="text-slate-400">Cuadros únicos para tu hogar</p>
+                </div>
+            </div>
+            
+            <!-- Hero visual -->
+            <div class="relative flex justify-center">
+                <div class="relative w-full max-w-md">
+                    <div class="bg-gradient-to-br from-amber-300 via-yellow-300 to-amber-400 aspect-[4/5] rounded-3xl rotate-[-8deg] shadow-2xl p-4">
+                        <div class="bg-white w-full h-full rounded-2xl flex flex-col items-center justify-center text-slate-900 text-center p-8">
+                            <div class="text-7xl mb-6">👨‍👧‍👦</div>
+                            <div class="text-4xl font-bold mb-2">Tu familia</div>
+                            <div class="text-xl text-amber-600">en un cuadro eterno</div>
+                            <div class="mt-auto text-xs font-medium text-slate-500">Pintado a mano por CRIS ARTATACK</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating badges -->
+                    <div class="absolute -top-4 -right-4 bg-white text-slate-900 text-xs font-bold px-5 py-2 rounded-3xl shadow-xl flex items-center gap-2 rotate-[12deg]">
+                        <span class="text-amber-400">✦</span>
+                        PERSONALIZADO
+                    </div>
+                    <div class="absolute -bottom-6 -left-6 bg-slate-900 text-amber-400 text-xs font-bold px-5 py-2 rounded-3xl shadow-xl flex items-center gap-2 rotate-[-8deg]">
+                        ENVÍO GRATIS
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CATEGORÍAS DESTACADAS -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <h2 class="text-center text-4xl font-semibold mb-12" style="font-family: 'Playfair Display', serif;">Nuestras colecciones</h2>
+        
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div onclick="filtrarPorCategoria('abstractas')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">🌌</div>
+                <h3 class="font-semibold text-xl">PINTURAS<br>ABSTRACTAS</h3>
+                <p class="text-slate-400 text-sm mt-3">Colores que emocionan</p>
+            </div>
+            <div onclick="filtrarPorCategoria('oleo')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">🖌️</div>
+                <h3 class="font-semibold text-xl">PINTURAS<br>ÓLEO</h3>
+                <p class="text-slate-400 text-sm mt-3">Clásico y elegante</p>
+            </div>
+            <div onclick="filtrarPorCategoria('lapiz')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">✏️</div>
+                <h3 class="font-semibold text-xl">DIBUJO A<br>LÁPIZ</h3>
+                <p class="text-slate-400 text-sm mt-3">Detalles impresionantes</p>
+            </div>
+            <div onclick="filtrarPorCategoria('acuarela')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">💧</div>
+                <h3 class="font-semibold text-xl">ACUARELA</h3>
+                <p class="text-slate-400 text-sm mt-3">Suavidad y luz</p>
+            </div>
+            <div onclick="filtrarPorCategoria('familiares')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">👨‍👩‍👧‍👦</div>
+                <h3 class="font-semibold text-xl">CUADROS<br>FAMILIARES</h3>
+                <p class="text-slate-400 text-sm mt-3">Tu historia en arte</p>
+            </div>
+            <div onclick="filtrarPorCategoria('lugares')" class="group cursor-pointer bg-slate-900 hover:bg-slate-800 rounded-3xl p-8 flex flex-col items-center text-center">
+                <div class="text-6xl mb-6 group-hover:scale-110">🏠</div>
+                <h3 class="font-semibold text-xl">LUGARES Y<br>PAISAJES</h3>
+                <p class="text-slate-400 text-sm mt-3">Tu rincón favorito</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TIENDA - SECCIÓN PRINCIPAL -->
+    <section id="tienda" class="max-w-7xl mx-auto px-6 pb-20">
+        <div class="flex items-end justify-between mb-10">
+            <div>
+                <h2 class="text-5xl font-semibold" style="font-family: 'Playfair Display', serif;">Tienda de arte</h2>
+                <p class="text-slate-400">Todos los cuadros son pintados a mano por artistas profesionales</p>
+            </div>
+            
+            <!-- Filtros -->
+            <div class="flex flex-wrap gap-3" id="filter-buttons">
+                <button onclick="filtrarPorCategoria('all')" id="btn-all" 
+                        class="category-btn active px-8 py-3 text-sm font-medium rounded-3xl bg-slate-900 hover:bg-slate-800">TODOS</button>
+                <!-- Los botones de categoría se generan con JS -->
+            </div>
+        </div>
+
+        <!-- Grid de productos -->
+        <div id="productos-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            <!-- Se rellena con JavaScript -->
+        </div>
+    </section>
+
+    <!-- SOBRE NOSOTROS -->
+    <section class="bg-slate-900 py-16">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-12 gap-12 items-center">
+                <div class="md:col-span-7">
+                    <h2 class="text-5xl font-semibold mb-6" style="font-family: 'Playfair Display', serif;">CRIS ARTATACK</h2>
+                    <p class="text-xl text-slate-300 leading-relaxed">
+                        Somos un estudio familiar dedicado al arte pintado a mano. Cada cuadro nace de una historia real: 
+                        tu familia, tu hogar, tus recuerdos. Desde retratos familiares hasta pinturas abstractas, óleo, acuarela 
+                        y dibujos a lápiz. 
+                    </p>
+                    <p class="mt-6 text-slate-400">
+                        Más de 340 familias ya tienen un pedazo de su alma colgado en la pared.
+                    </p>
+                    <div class="flex gap-8 mt-10">
+                        <div>
+                            <div class="text-4xl font-bold text-amber-400">100%</div>
+                            <div class="text-sm uppercase tracking-widest">Hecho a mano</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-amber-400">15</div>
+                            <div class="text-sm uppercase tracking-widest">días promedio de entrega</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-amber-400">∞</div>
+                            <div class="text-sm uppercase tracking-widest">Personalización total</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="md:col-span-5 bg-gradient-to-br from-amber-400/10 to-transparent rounded-3xl p-10 text-center border border-amber-400/30">
+                    <div class="text-8xl mb-6">🖼️</div>
+                    <p class="italic text-2xl">"El cuadro de nuestra boda es lo más bonito que tenemos en casa. Gracias CRIS ARTATACK por capturar nuestro amor con tanta belleza."</p>
+                    <p class="mt-8 text-amber-400 font-medium">— Laura y Mateo, Madrid</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-black py-16 text-slate-400">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-y-12">
+                <div>
+                    <div class="flex items-center gap-3 text-white mb-6">
+                        <span class="text-3xl">🎨</span>
+                        <h3 class="text-2xl font-bold tracking-widest">CRIS ARTATACK</h3>
+                    </div>
+                    <p class="text-sm leading-relaxed">Arte pintado a mano.<br>Historias que duran para siempre.</p>
+                </div>
+                
+                <div>
+                    <h4 class="uppercase text-xs font-semibold mb-4">Explorar</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li><a onclick="filtrarPorCategoria('all')" class="hover:text-white cursor-pointer">Tienda completa</a></li>
+                        <li><a onclick="filtrarPorCategoria('familiares')" class="hover:text-white cursor-pointer">Cuadros familiares</a></li>
+                        <li><a onclick="filtrarPorCategoria('abstractas')" class="hover:text-white cursor-pointer">Pinturas abstractas</a></li>
+                        <li><a onclick="personalizarCuadro()" class="hover:text-white cursor-pointer">Personalizar cuadro</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="uppercase text-xs font-semibold mb-4">Compañía</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li>Sobre nosotros</li>
+                        <li>Proceso artístico</li>
+                        <li>Envíos y devoluciones</li>
+                        <li>Blog de arte</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="uppercase text-xs font-semibold mb-4">Contacto</h4>
+                    <p class="text-sm">📍 Madrid, España</p>
+                    <p class="text-sm mt-2">✉️ hola@crisartattack.com</p>
+                    <p class="text-sm mt-2">📞 +34 612 345 678</p>
+                    
+                    <div class="flex gap-4 mt-8">
+                        <button class="text-2xl hover:text-amber-400">📸</button>
+                        <button class="text-2xl hover:text-amber-400">𝕏</button>
+                        <button class="text-2xl hover:text-amber-400">📘</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center text-xs mt-16 pt-8 border-t border-slate-800">
+                © 2026 CRIS ARTATACK - Todos los cuadros son únicos y pintados a mano.
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL CARRITO -->
+    <div onclick="if(event.target.id === 'cart-modal') ocultarCarrito()" id="cart-modal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-slate-950 w-full max-w-lg mx-4 rounded-3xl overflow-hidden">
+            <div class="px-8 py-6 border-b border-slate-700 flex items-center justify-between">
+                <h3 class="text-2xl font-semibold">Tu carrito</h3>
+                <button onclick="ocultarCarrito()" class="text-3xl leading-none">×</button>
+            </div>
+            
+            <div id="cart-items" class="max-h-[420px] overflow-auto px-8 py-6 space-y-6">
+                <!-- JS rellena los items -->
+            </div>
+            
+            <div class="px-8 py-6 border-t border-slate-700">
+                <div class="flex justify-between text-lg mb-6">
+                    <span class="font-medium">Total</span>
+                    <span id="cart-total" class="font-bold text-2xl">0 €</span>
+                </div>
+                
+                <button onclick="finalizarCompra()" 
+                        class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-semibold py-6 text-xl rounded-3xl">
+                    PROCEDER AL PAGO
+                </button>
+                
+                <button onclick="ocultarCarrito()" 
+                        class="w-full mt-4 text-slate-400 hover:text-white font-medium py-4">
+                    Seguir comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BÚSQUEDA RÁPIDA -->
+    <div onclick="if(event.target.id === 'search-modal') ocultarBusqueda()" id="search-modal" class="hidden fixed inset-0 bg-black/70 z-[110] flex items-start justify-center pt-20">
+        <div onclick="event.stopImmediatePropagation()" class="modal bg-slate-900 w-full max-w-xl mx-4 rounded-3xl p-8">
+            <input id="search-input" 
+                   onkeyup="if(event.keyCode===13) buscarProducto()" 
+                   type="text" 
+                   placeholder="Busca un cuadro... (ej: familiar, abstracto, óleo)" 
+                   class="w-full bg-transparent border border-slate-700 focus:border-amber-400 text-xl placeholder:text-slate-400 outline-none py-6 px-8 rounded-3xl">
+            
+            <div id="search-results" class="mt-8 grid grid-cols-2 gap-6">
+                <!-- JS rellena resultados -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TAILWIND CONFIG ====================
+        function initializeTailwind() {
+            return {
+                config(userConfig = {}) {
+                    return {
+                        configUser,
+                        theme: {
+                            extend: {},
+                        }
+                    }
+                },
+                theme: {
+                    extend: {}
+                }
+            }
+        }
+        
+        // ==================== DATOS DE PRODUCTOS ====================
+        let products = [
+            {
+                id: 1,
+                title: "Ecos del Universo",
+                category: "abstractas",
+                price: 320,
+                desc: "Óleo sobre lienzo • 80×60 cm",
+                emoji: "🌌"
+            },
+            {
+                id: 2,
+                title: "Colores del Alma",
+                category: "abstractas",
+                price: 280,
+                desc: "Acrílico texturizado • 70×50 cm",
+                emoji: "🌀"
+            },
+            {
+                id: 3,
+                title: "Armonía Familiar",
+                category: "oleo",
+                price: 480,
+                desc: "Pintura al óleo • 90×70 cm • Personalizado",
+                emoji: "👨‍👩‍👧"
+            },
+            {
+                id: 4,
+                title: "Atardecer Dorado",
+                category: "oleo",
+                price: 390,
+                desc: "Óleo clásico • 100×70 cm",
+                emoji: "🌅"
+            },
+            {
+                id: 5,
+                title: "Retrato de Amor",
+                category: "lapiz",
+                price: 135,
+                desc: "Dibujo a lápiz grafito • 40×30 cm",
+                emoji: "✏️"
+            },
+            {
+                id: 6,
+                title: "Mirada Eterna",
+                category: "lapiz",
+                price: 165,
+                desc: "Retrato hiperrealista • 50×40 cm",
+                emoji: "👁️"
+            },
+            {
+                id: 7,
+                title: "Sueños Flotantes",
+                category: "acuarela",
+                price: 175,
+                desc: "Acuarela sobre papel 300g • 60×45 cm",
+                emoji: "💧"
+            },
+            {
+                id: 8,
+                title: "Jardín de Primavera",
+                category: "acuarela",
+                price: 155,
+                desc: "Acuarela delicada • 55×40 cm",
+                emoji: "🌸"
+            },
+            {
+                id: 9,
+                title: "Nuestra Familia",
+                category: "familiares",
+                price: 520,
+                desc: "Retrato familiar personalizado • Óleo",
+                emoji: "👨‍👩‍👧‍👦"
+            },
+            {
+                id: 10,
+                title: "Momentos Inolvidables",
+                category: "familiares",
+                price: 450,
+                desc: "Cuadro familiar con mascotas • 80×60 cm",
+                emoji: "🐶"
+            },
+            {
+                id: 11,
+                title: "La Casa de Mis Sueños",
+                category: "lugares",
+                price: 340,
+                desc: "Pintura de tu hogar • Óleo",
+                emoji: "🏡"
+            },
+            {
+                id: 12,
+                title: "Vista al Mar Mediterráneo",
+                category: "lugares",
+                price: 310,
+                desc: "Paisaje costero • 90×60 cm",
+                emoji: "🌊"
+            },
+            {
+                id: 13,
+                title: "Tus Iniciales en Arte",
+                category: "mas",
+                price: 95,
+                desc: "Miniatura personalizada",
+                emoji: "💌"
+            },
+            {
+                id: 14,
+                title: "Cuadro con Frase Familiar",
+                category: "mas",
+                price: 280,
+                desc: "Personalización total",
+                emoji: "✍️"
+            }
+        ]
+        
+        let cart = []
+        
+        // ==================== FUNCIONES DE TIENDA ====================
+        function renderProducts(filteredProducts) {
+            const grid = document.getElementById('productos-grid')
+            grid.innerHTML = ''
+            
+            if (filteredProducts.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-20 text-center">
+                        <div class="text-6xl mb-4">😢</div>
+                        <p class="text-2xl text-slate-400">No encontramos cuadros en esta categoría...</p>
+                        <button onclick="filtrarPorCategoria('all')" class="mt-8 px-8 py-4 bg-amber-400 text-slate-950 rounded-3xl font-medium">Ver toda la tienda</button>
+                    </div>`
+                return
+            }
+            
+            filteredProducts.forEach(product => {
+                const cardHTML = `
+                <div class="product-card bg-slate-900 rounded-3xl overflow-hidden border border-slate-700">
+                    <div class="h-64 flex items-center justify-center text-8xl bg-gradient-to-br from-slate-800 to-slate-
